@@ -1,0 +1,21 @@
+{
+  "id": "jokers",
+  "name": "Jokers",
+  "displayName": "Denver Jokers",
+  "city": "Denver",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "HAHA!",
+  "font": "font-team-comicNeue",
+  "emoji": "🃏",
+  "colors": {
+    "primary": {
+      "hex": "#eb4c42",
+      "name": "Carmine Pink"
+    },
+    "secondary": {
+      "hex": "#45b1e8",
+      "name": "Picton Blue"
+    }
+  }
+}

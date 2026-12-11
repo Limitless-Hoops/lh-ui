@@ -1,0 +1,21 @@
+{
+  "id": "sharks",
+  "name": "Sharks",
+  "displayName": "Aurora Sharks",
+  "city": "Aurora",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "IN A WORLD FULL OF FISH BE A SHARK!",
+  "font": "font-team-staatliches",
+  "emoji": "🦈",
+  "colors": {
+    "primary": {
+      "hex": "#006994",
+      "name": "Sea Blue"
+    },
+    "secondary": {
+      "hex": "#87cefa",
+      "name": "Light Sky Blue"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "hornets",
+  "name": "Hornets",
+  "displayName": "Aurora Hornets",
+  "city": "Aurora",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "STIR UP A HORNET'S NEST, NO TELLIN' WHO'S GON' GET STUNG!",
+  "font": "font-team-staatliches",
+  "emoji": "🐝",
+  "colors": {
+    "primary": {
+      "hex": "#f8c176",
+      "name": "Tacao"
+    },
+    "secondary": {
+      "hex": "#783d3e",
+      "name": "Bole"
+    }
+  }
+}

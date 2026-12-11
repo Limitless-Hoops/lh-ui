@@ -1,0 +1,21 @@
+{
+  "id": "tigers",
+  "name": "Tigers",
+  "displayName": "Centennial Tigers",
+  "city": "Centennial",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "THERE'S NO OFF SWITCH ON A TIGER",
+  "font": "font-team-staatliches",
+  "emoji": "🐯",
+  "colors": {
+    "primary": {
+      "hex": "#e88e5a",
+      "name": "Big Foot Feet"
+    },
+    "secondary": {
+      "hex": "#000000",
+      "name": "Black"
+    }
+  }
+}

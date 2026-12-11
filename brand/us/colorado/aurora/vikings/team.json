@@ -1,0 +1,21 @@
+{
+  "id": "vikings",
+  "name": "Vikings",
+  "displayName": "Aurora Vikings",
+  "city": "Aurora",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "BETTER TO FIGHT AND FALL THAN LIVE WITHOUT HOPE",
+  "font": "font-team-skranji",
+  "emoji": "🛡️",
+  "colors": {
+    "primary": {
+      "hex": "#9b533f",
+      "name": "Faded Spicy Red-Brown"
+    },
+    "secondary": {
+      "hex": "#bfc1c2",
+      "name": "Silver Sand"
+    }
+  }
+}

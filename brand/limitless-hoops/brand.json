@@ -1,0 +1,17 @@
+{
+  "id": "limitless-hoops",
+  "name": "Limitless Hoops",
+  "displayName": "Limitless Hoops",
+  "motto": "BE YOUR OWN HERO",
+  "emoji": "🏀",
+  "colors": {
+    "primary": {
+      "hex": "#000000",
+      "name": "Black"
+    },
+    "secondary": {
+      "hex": "#990000",
+      "name": "Crimson Red"
+    }
+  }
+}

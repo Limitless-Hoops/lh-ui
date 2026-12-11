@@ -1,0 +1,21 @@
+{
+  "id": "gators",
+  "name": "Gators",
+  "displayName": "Aurora Gators",
+  "city": "Aurora",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "DON'T TAUNT THE GATOR... UNTIL AFTER YOU'VE CROSSED THE CREEK",
+  "font": "font-team-staatliches",
+  "emoji": "🐊",
+  "colors": {
+    "primary": {
+      "hex": "#66b447",
+      "name": "Apple"
+    },
+    "secondary": {
+      "hex": "#d7837f",
+      "name": "New York Pink"
+    }
+  }
+}

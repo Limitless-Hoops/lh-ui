@@ -1,0 +1,21 @@
+{
+  "id": "dragons",
+  "name": "Dragons",
+  "displayName": "Centennial Dragons",
+  "city": "Centennial",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "LIGHT A FIRE THEY CAN'T PUT OUT!",
+  "font": "font-team-flamenco",
+  "emoji": "🐲",
+  "colors": {
+    "primary": {
+      "hex": "#71a6d2",
+      "name": "Iceberg"
+    },
+    "secondary": {
+      "hex": "#50404d",
+      "name": "Purple Taupe"
+    }
+  }
+}

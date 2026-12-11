@@ -1,0 +1,21 @@
+{
+  "id": "bucks",
+  "name": "Bucks",
+  "displayName": "Denver Bucks",
+  "city": "Denver",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "RULES OF LIFE: HUNT OR BE HUNTED",
+  "font": "font-team-staatliches",
+  "emoji": "🦌",
+  "colors": {
+    "primary": {
+      "hex": "#eab47f",
+      "name": "Behr Eastern Amber"
+    },
+    "secondary": {
+      "hex": "#6b4423",
+      "name": "Brown-nose"
+    }
+  }
+}

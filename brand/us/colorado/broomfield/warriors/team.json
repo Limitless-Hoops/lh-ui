@@ -1,0 +1,21 @@
+{
+  "id": "warriors",
+  "name": "Warriors",
+  "displayName": "Broomfield Warriors",
+  "city": "Broomfield",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "THE TWO MOST POWERFUL WARRIORS ARE PATIENCE AND TIME",
+  "font": "font-team-staatliches",
+  "emoji": "⚔",
+  "colors": {
+    "primary": {
+      "hex": "#c53151",
+      "name": "Dingy Dungeon"
+    },
+    "secondary": {
+      "hex": "#a9b2c3",
+      "name": "Cadet Blue"
+    }
+  }
+}

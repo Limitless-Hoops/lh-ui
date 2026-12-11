@@ -1,0 +1,21 @@
+{
+  "id": "pirates",
+  "name": "Pirates",
+  "displayName": "Centennial Pirates",
+  "city": "Centennial",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "WORK LIKE A CAPTION, PLAY LIKE A PIRATE",
+  "font": "font-team-nanumBrushScript",
+  "emoji": "🏴‍☠️",
+  "colors": {
+    "primary": {
+      "hex": "#d73b3e",
+      "name": "Jasper"
+    },
+    "secondary": {
+      "hex": "#d6d6d6",
+      "name": "Aluminum"
+    }
+  }
+}

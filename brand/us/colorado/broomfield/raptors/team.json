@@ -1,0 +1,21 @@
+{
+  "id": "raptors",
+  "name": "Raptors",
+  "displayName": "Broomfield Raptors",
+  "city": "Broomfield",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "FEROCITY IS AN ART ITSELF",
+  "font": "font-team-staatliches",
+  "emoji": "🦖",
+  "colors": {
+    "primary": {
+      "hex": "#d7837f",
+      "name": "New York Pink"
+    },
+    "secondary": {
+      "hex": "#4c516d",
+      "name": "Independence"
+    }
+  }
+}

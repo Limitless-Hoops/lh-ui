@@ -1,0 +1,21 @@
+{
+  "id": "eagles",
+  "name": "Eagles",
+  "displayName": "Denver Eagles",
+  "city": "Denver",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "An EAGLE USES THE STORM TO REACH NEW HEIGHTS",
+  "font": "font-team-staatliches",
+  "emoji": "🦅",
+  "colors": {
+    "primary": {
+      "hex": "#ffe4cd",
+      "name": "Lumber"
+    },
+    "secondary": {
+      "hex": "#351e1c",
+      "name": "Black Kite"
+    }
+  }
+}

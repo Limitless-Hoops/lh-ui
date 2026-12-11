@@ -1,0 +1,21 @@
+{
+  "id": "wolves",
+  "name": "Wolves",
+  "displayName": "Centennial Wolves",
+  "city": "Centennial",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "IT NEVER TROUBLES THE WOLF HOW MANY SHEEP MAY BE...",
+  "font": "font-team-staatliches",
+  "emoji": "🐺",
+  "colors": {
+    "primary": {
+      "hex": "#716675",
+      "name": "Resene Rum"
+    },
+    "secondary": {
+      "hex": "#a8a9ad",
+      "name": "Chrome Aluminum"
+    }
+  }
+}

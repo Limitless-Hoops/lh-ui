@@ -1,0 +1,21 @@
+{
+  "id": "stars",
+  "name": "Stars",
+  "displayName": "Broomfield Stars",
+  "city": "Broomfield",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "DON'T JUST LOOK AT THE STARS - BE ONE",
+  "font": "font-team-staatliches",
+  "emoji": "⭐",
+  "colors": {
+    "primary": {
+      "hex": "#ffc34d",
+      "name": "Chickadee"
+    },
+    "secondary": {
+      "hex": "#000000",
+      "name": "Black"
+    }
+  }
+}

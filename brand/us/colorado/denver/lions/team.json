@@ -1,0 +1,21 @@
+{
+  "id": "lions",
+  "name": "Lions",
+  "displayName": "Denver Lions",
+  "city": "Denver",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "EVERYONE WANTS TO EAT, BUT FEW ARE WILLING TO HUNT",
+  "font": "font-team-staatliches",
+  "emoji": "🦁",
+  "colors": {
+    "primary": {
+      "hex": "#ffc87c",
+      "name": "Topaz"
+    },
+    "secondary": {
+      "hex": "#905d5d",
+      "name": "Rose Taupe"
+    }
+  }
+}

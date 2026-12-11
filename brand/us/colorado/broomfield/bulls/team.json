@@ -1,0 +1,21 @@
+{
+  "id": "bulls",
+  "name": "Bulls",
+  "displayName": "Broomfield Bulls",
+  "city": "Broomfield",
+  "state": "Colorado",
+  "country": "US",
+  "motto": "A STRONG BULL IS SEEN BY ITS SCARS",
+  "font": "font-team-staatliches",
+  "emoji": "🐂",
+  "colors": {
+    "primary": {
+      "hex": "#cb6649",
+      "name": "Muddy Brown"
+    },
+    "secondary": {
+      "hex": "#71706e",
+      "name": "Dark Silver"
+    }
+  }
+}

@@ -10,10 +10,10 @@ Published to **GitHub Packages** (`https://npm.pkg.github.com`) under `@limitles
 
 | Import Path | Contents |
 |---|---|
-| `@limitless-hoops/ui` (aliased as `@lh/ui`) | React 19 UI primitives (`Button`, `Card`, `Dialog`, `Footer`, `FormField`, `Input`, `ListCard`, `CustomTooltip`) |
+| `@limitless-hoops/ui` (aliased as `@lh/ui`) | React 19 UI primitives (`Alert`, `Avatar`, `AvatarMenu`, `Badge`, `BrandLogo`, `Button`, `Card`, `Checkbox`, `Dialog`, `Divider`, `EmptyState`, `Footer`, `FormField`, `Input`, `ListCard`, `LoadingScreen`, `Navbar`, `OtpInput`, `PageShell`, `Pagination`, `ProfileCard`, `SectionHeader`, `Select`, `SelectField`, `SocialLinks`, `SocialProviderIcon`, `StarRating`, `Tabs`, `CustomTooltip`) |
 | `@limitless-hoops/ui/brand` (`@lh/ui/brand`) | Typed brand manifest (`company`, `teams`), lookup helpers (`getTeam`, `getTeamsByCity`, `getTeamsByState`), and pluggable CDN URL builder (`configureBrand`, `brandAssetUrl`) |
 | `@limitless-hoops/ui/brand/*` (`@lh/ui/brand/*`) | Direct static imports of SVG, PNG, JPG, and JSON files from `brand/` |
-| `@limitless-hoops/ui/utils` (`@lh/ui/utils`) | Validators and formatters (`isValidEmail`, `isValidPhone`, `isValidEmailOrPhone`, `isValidName`, `normalizePhoneForAPI`, `formatPhone`, `getDateOfBirthMax`) |
+| `@limitless-hoops/ui/utils` (`@lh/ui/utils`) | Validators, formatters, and URL/string helpers (`isValidEmail`, `isValidPhone`, `isValidEmailOrPhone`, `isValidName`, `normalizePhoneForAPI`, `formatPhone`, `getDateOfBirthMax`, `sanitizeUrl`, `getYouTubeEmbedUrl`, `toUpperTitle`, `capitalizeFirst`, `getInitials`) |
 | `@limitless-hoops/ui/vite` (`@lh/ui/vite`) | `limitlessUi()` Vite plugin (serves `/brand/*` in dev, copies `brand/` on build, enables zero-build `LH_UI_PATH` local live-reload) |
 | `@limitless-hoops/ui/globals.css` (`@lh/ui/globals.css`) | Tailwind v4 theme variables, dark-mode base styles, and `@source` directive scanning `@lh/ui` components |
 | `@limitless-hoops/ui/theme.css` (`@lh/ui/theme.css`) | Team typography (`Staatliches`, `Skranji`, `Flamenco`, `Nanum Brush Script`, `Comic Neue`) |

@@ -31,7 +31,7 @@ export const normalizePhoneForAPI = (phone: string): string => {
 export const isValidEmailOrPhone = (identifier: string): boolean => {
   const val = identifier.trim();
   if (!val) return false;
-  
+
   if (val.includes("@")) {
     return isValidEmail(val);
   }
@@ -53,18 +53,16 @@ export const isValidName = (name: string): boolean => {
  */
 export const formatPhone = (value: string): string => {
   if (!value) return value;
-  
-  // Clean the input for any non-digit values.
+
   let phoneNumber = value.replace(/[^\d]/g, "");
-  
-  // If they pasted a number with a leading 1, strip it so we only handle the 10 digits
+
   if (phoneNumber.length === 11 && phoneNumber.startsWith("1")) {
     phoneNumber = phoneNumber.slice(1);
   }
 
   const phoneNumberLength = phoneNumber.length;
   if (phoneNumberLength === 0) return "";
-  
+
   if (phoneNumberLength < 4) return `(${phoneNumber}`;
   if (phoneNumberLength < 7) {
     return `(${phoneNumber.slice(0, 3)}) ${phoneNumber.slice(3)}`;
@@ -80,5 +78,88 @@ export const formatPhone = (value: string): string => {
 export const getDateOfBirthMax = (minAgeInYears: number): string => {
   const d = new Date();
   d.setFullYear(d.getFullYear() - minAgeInYears);
-  return d.toISOString().split('T')[0];
+  return d.toISOString().split("T")[0];
+};
+
+/**
+ * Validates URLs before rendering in href/src/style attributes, stripping
+ * dangerous schemes (javascript:, data:, vbscript:).
+ */
+export const sanitizeUrl = (url?: string | null): string => {
+  if (!url || typeof url !== "string") return "";
+  const trimmed = url.trim();
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.startsWith("javascript:") ||
+    lower.startsWith("data:") ||
+    lower.startsWith("vbscript:")
+  ) {
+    return "";
+  }
+  return trimmed;
+};
+
+/**
+ * Converts standard YouTube watch, youtu.be, or shorts URLs into a safe embed URL.
+ */
+export const getYouTubeEmbedUrl = (
+  url?: string | null,
+  fallbackUrl = "https://www.youtube.com/embed/dQw4w9WgXcQ?controls=0",
+): string => {
+  if (!url) return fallbackUrl;
+  const safe = sanitizeUrl(url);
+  if (!safe) return fallbackUrl;
+  if (safe.includes("youtube.com/embed/")) return safe;
+
+  let videoId = "";
+  try {
+    if (safe.includes("youtu.be/")) {
+      videoId = safe.split("youtu.be/")[1].split(/[?#]/)[0];
+    } else if (safe.includes("youtube.com/watch")) {
+      const queryPart = safe.split("?")[1] ?? "";
+      const urlParams = new URLSearchParams(queryPart);
+      videoId = urlParams.get("v") ?? "";
+    } else if (safe.includes("youtube.com/shorts/")) {
+      videoId = safe.split("youtube.com/shorts/")[1].split(/[?#]/)[0];
+    }
+  } catch {
+    return fallbackUrl;
+  }
+
+  if (videoId && /^[a-zA-Z0-9_-]{1,20}$/.test(videoId)) {
+    return `https://www.youtube.com/embed/${videoId}`;
+  }
+  return safe;
+};
+
+/**
+ * Normalizes section/display titles to uppercase.
+ */
+export const toUpperTitle = (str?: string | null): string => {
+  if (!str) return "";
+  return str.toUpperCase();
+};
+
+/**
+ * Capitalizes the first character of a trimmed string.
+ */
+export const capitalizeFirst = (str?: string | null): string => {
+  if (!str) return "";
+  const trimmed = str.trim();
+  if (trimmed.length === 0) return "";
+  return trimmed[0].toUpperCase() + trimmed.slice(1);
+};
+
+/**
+ * Derives uppercase initials from first/last names with a configurable fallback.
+ */
+export const getInitials = (
+  firstName?: string | null,
+  lastName?: string | null,
+  fallback = "U",
+): string => {
+  const first = firstName?.trim()?.[0] ?? "";
+  const last = lastName?.trim()?.[0] ?? "";
+  const combined = `${first}${last}`.toUpperCase();
+  return combined || fallback;
 };

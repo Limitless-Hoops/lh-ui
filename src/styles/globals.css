@@ -1,8 +1,9 @@
 @source "../components";
 
 @theme {
-  /* Backgrounds: surfaceDark (#141414) */
+  /* Backgrounds: surfaceDark (#141414) & surfaceDarker (#050505) */
   --color-background: hsl(0, 0%, 8%);
+  --color-surface-darker: #050505;
   /* Foregrounds: primaryWhite (#FFFFFF) */
   --color-foreground: hsl(0, 0%, 100%);
   
@@ -47,6 +48,9 @@
   
   /* Radiuses based on AppRadius.md/lg */
   --radius: 0.5rem;
+
+  /* Brand Crimson Neon Glow */
+  --shadow-neon: 0 0 15px rgba(153, 0, 0, 0.4);
 }
 
 @layer base {

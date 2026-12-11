@@ -79,12 +79,31 @@ The `limitlessUi()` plugin:
 
 ### UI Components
 ```tsx
-import { Button, Card, CardContent, Footer } from '@lh/ui';
+import {
+  Alert,
+  AvatarMenu,
+  Badge,
+  BrandLogo,
+  Button,
+  Card,
+  CardContent,
+  Footer,
+  Navbar,
+  PageShell,
+  SectionHeader,
+} from '@lh/ui';
 ```
 
 ### Utilities
 ```ts
-import { formatPhone, isValidEmailOrPhone, normalizePhoneForAPI } from '@lh/ui/utils';
+import {
+  formatPhone,
+  getInitials,
+  getYouTubeEmbedUrl,
+  isValidEmailOrPhone,
+  normalizePhoneForAPI,
+  sanitizeUrl,
+} from '@lh/ui/utils';
 ```
 
 ### Direct Static Brand Imports

@@ -6,12 +6,13 @@ You do **not** need to publish a version or run a build loop in `lh-ui` while it
 
 ## Option 1: Native Dev Server (Zero-Config Auto-Detection)
 
-Assume `lh-ui`, `app`, and `landing-page` sit side-by-side inside the `limitless-hoops` workspace:
+Assume `lh-ui`, `app`, and `landing-page` sit side-by-side inside `limitless-hoops/apps/`:
 ```
 limitless-hoops/
-├── lh-ui/
-├── app/
-└── landing-page/
+└── apps/
+    ├── lh-ui/
+    ├── app/
+    └── landing-page/
 ```
 
 Just run `npm run dev` in either consuming repository (or run `make dev` from the `limitless-hoops/` workspace root to start Postgres, the Go API, and both Vite frontends together):

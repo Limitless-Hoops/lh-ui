@@ -1,6 +1,6 @@
 # Consuming `@limitless-hoops/ui`
 
-Every Limitless Hoops service (`limitless-hoops`, `landing-page`, future `admin`, `play`, `shop`) installs `@limitless-hoops/ui` as an ordinary versioned dependency from **GitHub Packages**.
+Every Limitless Hoops service (`app`, `landing-page`, future `admin`, `play`, `shop`) installs `@limitless-hoops/ui` as an ordinary versioned dependency from **GitHub Packages**.
 
 ---
 

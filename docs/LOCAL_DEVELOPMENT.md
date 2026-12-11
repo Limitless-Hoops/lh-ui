@@ -6,18 +6,18 @@ You do **not** need to publish a version or run a build loop in `lh-ui` while it
 
 ## Option 1: Native Dev Server (Zero-Config Auto-Detection)
 
-Assume `lh-ui`, `limitless-hoops`, and `landing-page` sit side-by-side:
+Assume `lh-ui`, `app`, and `landing-page` sit side-by-side inside the `limitless-hoops` workspace:
 ```
-limitless_hoops/
+limitless-hoops/
 ├── lh-ui/
-├── limitless-hoops/
+├── app/
 └── landing-page/
 ```
 
-Just run `npm run dev` in either consuming repository:
+Just run `npm run dev` in either consuming repository (or run `make dev` from the `limitless-hoops/` workspace root to start Postgres, the Go API, and both Vite frontends together):
 
 ```bash
-# Main booking app (from limitless-hoops/)
+# Main booking app (from app/)
 npm run dev
 
 # Marketing site (from landing-page/)
@@ -47,9 +47,14 @@ npm run dev
 
 ## Option 2: Docker Compose Dev Server
 
-`limitless-hoops` includes `docker-compose.lh-ui.yml`, which mounts `../lh-ui` into `/lh-ui` inside `app-frontend` and sets `LH_UI_PATH=/lh-ui`.
+From the parent `limitless-hoops/` workspace root (recommended for the full stack including `landing-page`):
+```bash
+make up
+# or:
+GITHUB_TOKEN=$(gh auth token) docker compose up -d
+```
 
-From `limitless-hoops/`:
+Or standalone from `app/` (which includes `docker-compose.lh-ui.yml`, mounting `../lh-ui` into `/lh-ui` inside `app-frontend` and setting `LH_UI_PATH=/lh-ui`):
 ```bash
 GITHUB_TOKEN=$(gh auth token) docker compose -f docker-compose.yml -f docker-compose.lh-ui.yml up
 ```
@@ -64,18 +69,18 @@ Before tagging a release, if you want to verify the exact compiled `dist/` + `br
 
 ```bash
 # 1. Build and pack in lh-ui
-cd /Users/aj/Code/limitless_hoops/lh-ui
+cd lh-ui
 npm run build
-npm pack   # creates limitless-hoops-ui-0.1.0.tgz
+npm pack   # creates limitless-hoops-ui-0.2.0.tgz
 
 # 2. Test in a consumer (do not commit package-lock.json changes from local tarball testing)
-cd /Users/aj/Code/limitless_hoops/limitless-hoops
-npm install --no-save @lh/ui@../lh-ui/limitless-hoops-ui-0.1.0.tgz
+cd ../app
+npm install --no-save @lh/ui@../lh-ui/limitless-hoops-ui-0.2.0.tgz
 npx tsc -b apps/app/tsconfig.json && npm run build --workspace=@lh/app
 
 # Or in landing-page:
-cd /Users/aj/Code/limitless_hoops/landing-page
-npm install --no-save @lh/ui@../lh-ui/limitless-hoops-ui-0.1.0.tgz
+cd ../landing-page
+npm install --no-save @lh/ui@../lh-ui/limitless-hoops-ui-0.2.0.tgz
 npm run build
 ```
 Remove the `.tgz` file afterward (`rm ../lh-ui/limitless-hoops-ui-*.tgz`).

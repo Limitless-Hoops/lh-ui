@@ -46,13 +46,17 @@
 Once the Actions workflow is green:
 
 ### Patch / Minor Update (within existing `^` semver range)
-In each consuming repository (such as `limitless-hoops` or `landing-page`):
+In each consuming repository (`limitless-hoops`, `landing-page`, etc.):
 ```bash
 npm update @lh/ui
 ```
-Verify the lockfile (`package-lock.json`) updated to the new version and test the app build:
+Verify the lockfile (`package-lock.json`) updated to the new version and test the build:
 ```bash
+# In limitless-hoops:
 npx tsc -b apps/app/tsconfig.json && npm run build --workspace=@lh/app
+
+# In landing-page:
+npm run build
 ```
 
 ### Major Update (or jumping across ranges)

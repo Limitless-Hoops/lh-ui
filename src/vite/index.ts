@@ -9,6 +9,9 @@ export interface LimitlessUiOptions {
    * Path to a local checkout of lh-ui (for example `process.env.LH_UI_PATH`).
    * When set, aliases `@lh/ui` and `@limitless-hoops/ui` directly to `src/`
    * and `brand/` so edits hot-reload without rebuilding or publishing.
+   *
+   * Set to `'false'` to force using the installed npm package even if a sibling
+   * `lh-ui/` directory exists during `vite dev`.
    */
   localPath?: string;
   /**
@@ -48,19 +51,57 @@ const MIME_TYPES: Record<string, string> = {
   '.json': 'application/json; charset=utf-8',
 };
 
-function resolvePkgRoot(localPath?: string): string {
-  if (localPath && localPath.trim().length > 0) {
-    const resolved = path.resolve(process.cwd(), localPath.trim());
-    if (!fs.existsSync(resolved) || !fs.existsSync(path.join(resolved, 'src', 'index.ts'))) {
+function isValidLhUiCheckout(dir: string): boolean {
+  return fs.existsSync(dir) && fs.existsSync(path.join(dir, 'src', 'index.ts'));
+}
+
+function findSiblingLhUi(startDir: string): string | undefined {
+  let current = path.resolve(startDir);
+  for (let i = 0; i < 4; i++) {
+    const candidate = path.join(current, 'lh-ui');
+    if (isValidLhUiCheckout(candidate)) {
+      return candidate;
+    }
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  return undefined;
+}
+
+function getInstalledPkgRoot(): string {
+  // Works identically from both src/vite/index.ts and dist/vite/index.js
+  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+}
+
+function resolvePkgRoot(localPath: string | undefined, command: 'build' | 'serve'): {
+  pkgRoot: string;
+  isLocalMode: boolean;
+} {
+  const trimmed = localPath?.trim();
+
+  if (trimmed === 'false') {
+    return { pkgRoot: getInstalledPkgRoot(), isLocalMode: false };
+  }
+
+  if (trimmed && trimmed.length > 0) {
+    const resolved = path.resolve(process.cwd(), trimmed);
+    if (!isValidLhUiCheckout(resolved)) {
       throw new Error(
         `limitlessUi({ localPath }): "${resolved}" does not look like a valid lh-ui checkout (missing src/index.ts).`,
       );
     }
-    return resolved;
+    return { pkgRoot: resolved, isLocalMode: true };
   }
 
-  // Works identically from both src/vite/index.ts and dist/vite/index.js
-  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  if (command === 'serve') {
+    const sibling = findSiblingLhUi(process.cwd());
+    if (sibling) {
+      return { pkgRoot: sibling, isLocalMode: true };
+    }
+  }
+
+  return { pkgRoot: getInstalledPkgRoot(), isLocalMode: false };
 }
 
 function normalizeUrlPrefix(prefix?: string): string {
@@ -87,18 +128,22 @@ interface ConfigPatch {
 }
 
 export function limitlessUi(options: LimitlessUiOptions = {}) {
-  const pkgRoot = resolvePkgRoot(options.localPath);
-  const brandDir = path.join(pkgRoot, 'brand');
   const urlPrefix = normalizeUrlPrefix(options.urlPrefix);
   const shouldCopy = options.copy !== false;
-  const isLocalMode = Boolean(options.localPath && options.localPath.trim().length > 0);
 
+  let pkgRoot = getInstalledPkgRoot();
+  let brandDir = path.join(pkgRoot, 'brand');
   let resolvedConfig: MinimalResolvedConfig | undefined;
 
   return {
     name: 'limitless-hoops-ui',
 
-    config(userConfig: MinimalUserConfig): ConfigPatch {
+    config(userConfig: MinimalUserConfig, env?: { command?: 'build' | 'serve' }): ConfigPatch {
+      const command = env?.command ?? 'serve';
+      const resolved = resolvePkgRoot(options.localPath, command);
+      pkgRoot = resolved.pkgRoot;
+      brandDir = path.join(pkgRoot, 'brand');
+
       const existingAllow = userConfig?.server?.fs?.allow ?? [
         process.cwd(),
         path.resolve(process.cwd(), '..'),
@@ -111,7 +156,7 @@ export function limitlessUi(options: LimitlessUiOptions = {}) {
         new Set([...existingExclude, '@lh/ui', '@limitless-hoops/ui']),
       );
 
-      if (!isLocalMode) {
+      if (!resolved.isLocalMode) {
         return {
           optimizeDeps: { exclude: optimizeExclude },
           server: { fs: { allow: fsAllow } },

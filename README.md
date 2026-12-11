@@ -4,6 +4,8 @@ Shared React 19 UI primitives, Tailwind CSS v4 design tokens, validation/formatt
 
 Published to **GitHub Packages** (`https://npm.pkg.github.com`) under `@limitless-hoops/ui`.
 
+> **Local Workspace Setup:** Clone [`Limitless-Hoops/limitless-hoops`](https://github.com/Limitless-Hoops/limitless-hoops) **first**, and then clone all app repositories (`lh-ui`, `app`, and `landing-page`) into its `apps/` directory (e.g., via `make setup` in `limitless-hoops`). Sibling `lh-ui` live-reloading, `Makefile` commands, and Docker Compose all rely on this `limitless-hoops/apps/` layout.
+
 ---
 
 ## Subpath Exports

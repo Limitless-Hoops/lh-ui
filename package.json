@@ -1,6 +1,6 @@
 {
   "name": "@limitless-hoops/ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared UI components, Tailwind v4 design tokens, utilities, and geographic brand library for Limitless Hoops.",
   "type": "module",
   "license": "ISC",

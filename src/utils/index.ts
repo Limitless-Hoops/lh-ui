@@ -1,3 +1,32 @@
+import { clsx, type ClassValue } from "clsx";
+import { extendTailwindMerge } from "tailwind-merge";
+
+const twMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      "font-family": [
+        {
+          font: [
+            "display",
+            "team-staatliches",
+            "team-skranji",
+            "team-flamenco",
+            "team-nanumBrushScript",
+            "team-comicNeue",
+          ],
+        },
+      ],
+    },
+  },
+});
+
+/**
+ * Merges conditional class names and resolves Tailwind CSS utility conflicts.
+ */
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(inputs));
+}
+
 /**
  * Validates if a string is a valid email address.
  */

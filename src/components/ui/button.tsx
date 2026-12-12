@@ -1,81 +1,186 @@
 import * as React from "react";
+import { cn } from "../../utils/index.js";
+import {
+  resolveFontClass,
+  resolveMotionClass,
+  resolveOverrideStyle,
+  resolveRadiusClass,
+  type LhFont,
+  type LhMotion,
+  type LhRadius,
+  type LhTone,
+  type SlotClasses,
+} from "./style-props.js";
+
+export type ButtonVariant =
+  | "default"
+  | "primary"
+  | "soft"
+  | "destructive"
+  | "outline"
+  | "surface"
+  | "secondary"
+  | "ghost"
+  | "ghost-danger"
+  | "warning"
+  | "link"
+  | "glow";
+
+export type ButtonSize =
+  | "xs"
+  | "sm"
+  | "default"
+  | "lg"
+  | "xl"
+  | "icon"
+  | "icon-sm";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?:
-    | "default"
-    | "destructive"
-    | "outline"
-    | "secondary"
-    | "ghost"
-    | "link"
-    | "glow";
-  size?: "default" | "xs" | "sm" | "lg" | "icon";
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  tone?: LhTone;
+  font?: LhFont;
+  motion?: LhMotion;
+  radius?: LhRadius;
+  accentColor?: string;
+  fullWidth?: boolean;
+  loading?: boolean;
+  leftIcon?: React.ReactNode;
+  rightIcon?: React.ReactNode;
   asChild?: boolean;
+  classNames?: SlotClasses<"root" | "content" | "spinner">;
 }
+
+const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  default:
+    "bg-linear-to-b from-[#ad0a0a] to-[#870000] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_10px_rgba(153,0,0,0.28)] hover:from-[#bd0e0e] hover:to-[#990000] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_rgba(184,12,12,0.36)]",
+  primary:
+    "bg-linear-to-b from-[#ad0a0a] to-[#870000] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_10px_rgba(153,0,0,0.28)] hover:from-[#bd0e0e] hover:to-[#990000] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_14px_rgba(184,12,12,0.36)]",
+  soft:
+    "border border-(--lh-accent)/30 bg-(--lh-accent)/15 text-red-200 hover:bg-(--lh-accent)/25 hover:border-(--lh-accent)/45 hover:text-white",
+  destructive:
+    "bg-destructive text-destructive-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] hover:bg-red-500",
+  outline:
+    "border border-white/[0.12] bg-white/[0.02] text-zinc-100 hover:bg-white/[0.06] hover:border-white/[0.2]",
+  surface:
+    "border border-white/[0.09] bg-surface text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] hover:bg-surface-elevated hover:border-white/[0.16]",
+  secondary:
+    "bg-white/[0.07] text-zinc-100 hover:bg-white/[0.12]",
+  ghost:
+    "text-zinc-300 hover:bg-white/[0.06] hover:text-white",
+  "ghost-danger":
+    "text-zinc-400 hover:text-red-400 hover:bg-red-500/10",
+  warning:
+    "border border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 hover:border-amber-500/50",
+  link:
+    "text-(--lh-accent) underline-offset-4 hover:underline hover:brightness-125",
+  glow:
+    "border border-white/[0.15] bg-white/[0.02] text-zinc-100 hover:border-(--lh-accent)/80 hover:bg-(--lh-accent)/10 hover:text-white hover:shadow-(--shadow-neon)",
+};
+
+const TONE_OVERRIDES: Partial<Record<LhTone, string>> = {
+  success:
+    "bg-emerald-600 text-white hover:bg-emerald-500 border-emerald-500/40",
+  warning:
+    "bg-amber-500/15 text-amber-300 border-amber-500/35 hover:bg-amber-500/25",
+  danger:
+    "bg-destructive text-white hover:bg-red-500 border-red-500/40",
+  neutral:
+    "bg-zinc-800 text-zinc-100 hover:bg-zinc-700 border-white/15",
+};
+
+const SIZE_CLASSES: Record<ButtonSize, string> = {
+  xs: "min-h-7 px-2.5 py-1 text-xs rounded-md gap-1.5",
+  sm: "min-h-8 px-3 py-1 text-xs rounded-lg gap-1.5",
+  default: "min-h-9 px-4 py-1.5 text-sm rounded-lg gap-2",
+  lg: "min-h-10 px-5 py-2 text-sm rounded-lg gap-2",
+  xl: "min-h-11 px-6 py-2.5 text-base rounded-lg gap-2.5",
+  icon: "h-9 w-9 p-0 rounded-lg",
+  "icon-sm": "h-8 w-8 p-0 rounded-md",
+};
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   (
     {
-      className = "",
+      className,
+      classNames,
       variant = "default",
       size = "default",
+      tone,
+      font,
+      motion = "snappy",
+      radius,
+      accentColor,
+      fullWidth = false,
+      loading = false,
+      leftIcon,
+      rightIcon,
       asChild = false,
+      disabled,
+      style,
       children,
       ...props
     },
     ref,
   ) => {
-    const baseStyles =
-      "cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-bold tracking-wide transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50";
+    const isPrimaryLike = variant === "default" || variant === "primary";
+    const accentPrimaryClass =
+      accentColor && isPrimaryLike
+        ? "bg-none bg-(--lh-accent) hover:bg-(--lh-accent) hover:brightness-110 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]"
+        : "";
 
-    const variants = {
-      default:
-        "group relative overflow-hidden bg-linear-to-r from-primary to-red-800 text-white shadow-lg shadow-primary/25 hover:scale-[1.02] hover:shadow-primary/40",
-      destructive:
-        "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-      outline:
-        "border border-input bg-transparent shadow-sm hover:bg-accent hover:text-accent-foreground",
-      secondary:
-        "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-      ghost: "hover:bg-accent hover:text-accent-foreground",
-      link: "text-primary underline-offset-4 hover:underline",
-      glow:
-        "rounded border-2 border-white/10 bg-transparent text-white uppercase tracking-wider font-extrabold hover:border-primary hover:text-primary hover:shadow-(--shadow-neon) hover:-translate-y-0.5",
-    };
+    const combinedClassName = cn(
+      "cursor-pointer inline-flex items-center justify-center whitespace-nowrap font-medium tracking-normal select-none",
+      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--lh-accent)/60 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+      "disabled:cursor-not-allowed disabled:opacity-45",
+      motion !== "none" && "active:not-disabled:scale-[0.98]",
+      resolveMotionClass(motion),
+      VARIANT_CLASSES[variant],
+      accentPrimaryClass,
+      tone && tone !== "default" && tone !== "primary" && TONE_OVERRIDES[tone],
+      SIZE_CLASSES[size],
+      variant === "link" && size === "default" && "min-h-0 px-0 py-0",
+      fullWidth && "w-full",
+      resolveFontClass(font),
+      resolveRadiusClass(radius),
+      classNames?.root,
+      className,
+    );
 
-    const sizes = {
-      default: "h-12 px-8 text-sm",
-      xs: "h-8 px-3 text-xs",
-      sm: "h-10 px-4 text-xs",
-      lg: "h-14 px-10 text-base",
-      icon: "h-12 w-12",
-    };
+    const computedStyle = resolveOverrideStyle({ accentColor, font, style });
 
-    const linkSizeOverride = variant === "link" && size === "default" ? "h-auto px-0" : "";
-    const combinedClassName = `${baseStyles} ${variants[variant]} ${sizes[size]} ${linkSizeOverride} ${className}`.trim();
-
-    if (asChild && React.isValidElement<{ className?: string }>(children)) {
+    if (asChild && React.isValidElement<{ className?: string; style?: React.CSSProperties }>(children)) {
       const childClassName = children.props.className ?? "";
       return React.cloneElement(children, {
         ...props,
-        className: `${combinedClassName} ${childClassName}`.trim(),
-      } as Partial<{ className?: string }>);
+        style: { ...(computedStyle ?? {}), ...(children.props.style ?? {}) },
+        className: cn(combinedClassName, childClassName),
+      });
     }
 
     return (
-      <button className={combinedClassName} ref={ref} {...props}>
-        {variant === "default" ? (
-          <>
-            <div className="pointer-events-none absolute inset-0 flex h-full w-full justify-center transform-[skew(-12deg)_translateX(-100%)] group-hover:duration-1000 group-hover:transform-[skew(-12deg)_translateX(100%)]">
-              <div className="relative h-full w-8 bg-white/20" />
-            </div>
-            <span className="relative z-10 flex items-center justify-center gap-2">
-              {children}
-            </span>
-          </>
-        ) : (
-          children
+      <button
+        ref={ref}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        className={combinedClassName}
+        style={computedStyle}
+        {...props}
+      >
+        {loading && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-current/25 border-t-current",
+              classNames?.spinner,
+            )}
+          />
         )}
+        {!loading && leftIcon}
+        <span className={cn("inline-flex items-center justify-center gap-1.5", classNames?.content)}>
+          {children}
+        </span>
+        {!loading && rightIcon}
       </button>
     );
   },

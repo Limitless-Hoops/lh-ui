@@ -3,7 +3,7 @@
 
 @theme {
   /* Default Generic Font */
-  --font-sans: 'Calibri', 'Roboto', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* Team Specific Fonts */
   --font-team-staatliches: 'Staatliches', sans-serif;

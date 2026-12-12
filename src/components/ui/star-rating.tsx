@@ -1,13 +1,42 @@
+import * as React from "react";
+import { cn } from "../../utils/index.js";
+import type { SlotClasses } from "./style-props.js";
+
+export type StarRatingSize = "sm" | "md" | "lg";
+export type StarRatingTone = "gold" | "primary" | "neutral";
+
 export interface StarRatingProps {
   rating: number;
   max?: number;
+  size?: StarRatingSize;
+  tone?: StarRatingTone;
   className?: string;
+  classNames?: SlotClasses<"root" | "star">;
 }
 
-export function StarRating({ rating, max = 5, className = "" }: StarRatingProps) {
+const STAR_SIZES: Record<StarRatingSize, string> = {
+  sm: "h-3 w-3",
+  md: "h-3.5 w-3.5",
+  lg: "h-4 w-4",
+};
+
+const TONE_FILLED: Record<StarRatingTone, string> = {
+  gold: "text-amber-400",
+  primary: "text-(--lh-accent)",
+  neutral: "text-zinc-100",
+};
+
+export function StarRating({
+  rating,
+  max = 5,
+  size = "md",
+  tone = "gold",
+  className,
+  classNames,
+}: StarRatingProps) {
   return (
     <div
-      className={`flex items-center gap-0.5 ${className}`.trim()}
+      className={cn("flex items-center gap-0.5", classNames?.root, className)}
       aria-label={`${rating} out of ${max} stars`}
     >
       {Array.from({ length: max }, (_, idx) => {
@@ -15,7 +44,11 @@ export function StarRating({ rating, max = 5, className = "" }: StarRatingProps)
         return (
           <svg
             key={idx}
-            className={`h-4 w-4 ${filled ? "text-yellow-500" : "text-gray-700"}`}
+            className={cn(
+              STAR_SIZES[size],
+              filled ? TONE_FILLED[tone] : "text-zinc-700",
+              classNames?.star,
+            )}
             viewBox="0 0 24 24"
             fill="currentColor"
             aria-hidden="true"

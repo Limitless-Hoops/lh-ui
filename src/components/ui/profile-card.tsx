@@ -1,7 +1,20 @@
+import * as React from "react";
 import { useState } from "react";
-import { Avatar } from "./avatar.js";
+import { cn } from "../../utils/index.js";
+import { Avatar, type AvatarSize } from "./avatar.js";
 import { Button } from "./button.js";
-import { Card, CardContent } from "./card.js";
+import { Card, CardContent, type CardVariant } from "./card.js";
+import {
+  resolveFontClass,
+  resolveOverrideStyle,
+  type LhFont,
+  type LhMotion,
+  type LhRadius,
+  type SlotClasses,
+} from "./style-props.js";
+
+export type ProfileCardVariant = "interactive" | "glass" | "minimal" | "bordered";
+export type ProfileCardSize = "sm" | "default" | "lg";
 
 export interface ProfileCardProps {
   name: string;
@@ -9,16 +22,55 @@ export interface ProfileCardProps {
   bio?: string;
   avatarSrc?: string | null;
   truncateAt?: number;
+  variant?: ProfileCardVariant;
+  size?: ProfileCardSize;
+  avatarSize?: AvatarSize;
+  font?: LhFont;
+  motion?: LhMotion;
+  radius?: LhRadius;
+  accentColor?: string;
   className?: string;
+  style?: React.CSSProperties;
+  classNames?: SlotClasses<
+    "root" | "content" | "avatar" | "name" | "role" | "bio" | "toggleButton"
+  >;
 }
+
+const CARD_VARIANT_MAP: Record<ProfileCardVariant, CardVariant> = {
+  interactive: "interactive",
+  glass: "glass",
+  minimal: "ghost",
+  bordered: "outline",
+};
+
+const SIZE_PADDING: Record<ProfileCardSize, string> = {
+  sm: "p-4",
+  default: "p-5",
+  lg: "p-6",
+};
+
+const DEFAULT_AVATAR_SIZES: Record<ProfileCardSize, AvatarSize> = {
+  sm: "md",
+  default: "lg",
+  lg: "xl",
+};
 
 export function ProfileCard({
   name,
   role,
   bio = "",
   avatarSrc,
-  truncateAt = 100,
-  className = "",
+  truncateAt = 110,
+  variant = "interactive",
+  size = "default",
+  avatarSize,
+  font,
+  motion = "snappy",
+  radius,
+  accentColor,
+  className,
+  style,
+  classNames,
 }: ProfileCardProps) {
   const [expanded, setExpanded] = useState(false);
   const shouldTruncate = bio.length > truncateAt;
@@ -26,16 +78,53 @@ export function ProfileCard({
     shouldTruncate && !expanded ? `${bio.substring(0, truncateAt)}...` : bio;
 
   return (
-    <Card variant="interactive" className={`flex h-full flex-col ${className}`.trim()}>
-      <CardContent className="flex flex-1 flex-col items-center justify-between p-6 sm:p-8 text-center">
+    <Card
+      variant={CARD_VARIANT_MAP[variant]}
+      motion={motion}
+      radius={radius}
+      font={font}
+      accentColor={accentColor}
+      style={resolveOverrideStyle({ accentColor, font, style })}
+      className={cn("flex h-full flex-col", classNames?.root, className)}
+    >
+      <CardContent
+        padding="none"
+        className={cn(
+          "flex flex-1 flex-col items-center justify-between text-center",
+          SIZE_PADDING[size],
+          classNames?.content,
+        )}
+      >
         <div className="flex w-full flex-col items-center">
-          <Avatar src={avatarSrc} alt={name} size="xl" bordered className="mb-5" />
-          <h3 className="mb-1 text-xl font-bold text-white">{name}</h3>
-          <p className="mb-4 text-xs font-extrabold uppercase tracking-wider text-primary">
+          <Avatar
+            src={avatarSrc}
+            alt={name}
+            size={avatarSize ?? DEFAULT_AVATAR_SIZES[size]}
+            bordered
+            accentColor={accentColor}
+            className={cn("mb-3.5", classNames?.avatar)}
+          />
+          <h3
+            className={cn(
+              "mb-1 text-base font-semibold text-zinc-50",
+              resolveFontClass(font),
+              classNames?.name,
+            )}
+          >
+            {name}
+          </h3>
+          <p
+            className={cn(
+              "mb-3 text-xs font-medium tracking-wide text-(--lh-accent)",
+              classNames?.role,
+            )}
+          >
             {role}
           </p>
           {displayBio && (
-            <p className="text-sm leading-relaxed text-white/75">{displayBio}</p>
+            <p className={cn("text-xs sm:text-sm leading-relaxed text-zinc-400", classNames?.bio)}>
+              {displayBio}
+            </p>
           )}
         </div>
 
@@ -44,10 +133,14 @@ export function ProfileCard({
             type="button"
             variant="link"
             size="xs"
+            accentColor={accentColor}
             onClick={() => setExpanded((prev) => !prev)}
-            className="mt-4 text-white hover:text-primary uppercase tracking-wider font-extrabold no-underline hover:no-underline"
+            className={cn(
+              "mt-3.5 text-zinc-300 hover:text-white no-underline hover:no-underline",
+              classNames?.toggleButton,
+            )}
           >
-            {expanded ? "Show Less" : "See More"}
+            {expanded ? "Show less" : "See more"}
           </Button>
         )}
       </CardContent>

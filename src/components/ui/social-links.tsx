@@ -1,15 +1,29 @@
-import { sanitizeUrl } from "../../utils/index.js";
+import * as React from "react";
+import { cn, sanitizeUrl } from "../../utils/index.js";
+import {
+  resolveMotionClass,
+  resolveOverrideStyle,
+  type LhMotion,
+  type SlotClasses,
+} from "./style-props.js";
 
 export type SocialPlatform = "youtube" | "facebook" | "instagram" | "twitter" | "tiktok";
 export type SocialProvider = "google" | "facebook" | "apple" | "x";
+export type SocialLinksVariant = "default" | "pill" | "ghost";
+export type SocialLinksSize = "sm" | "md" | "lg";
 
 export type SocialLinksMap = Partial<Record<SocialPlatform, string | null | undefined>>;
 
 export interface SocialLinksProps {
   links?: SocialLinksMap;
+  variant?: SocialLinksVariant;
+  size?: SocialLinksSize;
+  motion?: LhMotion;
+  accentColor?: string;
   className?: string;
   iconClassName?: string;
-  size?: "sm" | "md" | "lg";
+  style?: React.CSSProperties;
+  classNames?: SlotClasses<"root" | "link" | "icon">;
 }
 
 const PLATFORM_LABELS: Record<SocialPlatform, string> = {
@@ -20,10 +34,16 @@ const PLATFORM_LABELS: Record<SocialPlatform, string> = {
   tiktok: "TikTok",
 };
 
-const ICON_SIZES = {
-  sm: "h-4 w-4",
-  md: "h-5 w-5",
-  lg: "h-6 w-6",
+const ICON_SIZES: Record<SocialLinksSize, string> = {
+  sm: "h-3.5 w-3.5",
+  md: "h-4 w-4",
+  lg: "h-5 w-5",
+};
+
+const LINK_VARIANTS: Record<SocialLinksVariant, string> = {
+  default: "text-zinc-300 hover:text-(--lh-accent)",
+  pill: "rounded-full border border-white/[0.1] bg-white/[0.03] p-2 text-zinc-300 hover:border-(--lh-accent)/60 hover:bg-(--lh-accent)/10 hover:text-white",
+  ghost: "rounded-md p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-white",
 };
 
 function SocialPlatformSvg({
@@ -69,9 +89,14 @@ function SocialPlatformSvg({
 
 export function SocialLinks({
   links,
-  className = "",
-  iconClassName = "",
+  variant = "default",
   size = "md",
+  motion = "snappy",
+  accentColor,
+  className,
+  iconClassName,
+  style,
+  classNames,
 }: SocialLinksProps) {
   if (!links) return null;
 
@@ -85,7 +110,15 @@ export function SocialLinks({
   if (entries.length === 0) return null;
 
   return (
-    <div className={`flex items-center gap-5 ${className}`.trim()}>
+    <div
+      style={resolveOverrideStyle({ accentColor, style })}
+      className={cn(
+        "flex items-center",
+        variant === "default" ? "gap-3.5" : "gap-2",
+        classNames?.root,
+        className,
+      )}
+    >
       {entries.map(({ platform, href }) => (
         <a
           key={platform}
@@ -93,9 +126,18 @@ export function SocialLinks({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={PLATFORM_LABELS[platform]}
-          className={`text-white transition-colors duration-200 hover:text-primary ${iconClassName}`.trim()}
+          className={cn(
+            "inline-flex items-center justify-center",
+            resolveMotionClass(motion),
+            LINK_VARIANTS[variant],
+            classNames?.link,
+            iconClassName,
+          )}
         >
-          <SocialPlatformSvg platform={platform} className={ICON_SIZES[size]} />
+          <SocialPlatformSvg
+            platform={platform}
+            className={cn(ICON_SIZES[size], classNames?.icon)}
+          />
         </a>
       ))}
     </div>

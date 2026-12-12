@@ -41,7 +41,18 @@ Even for public packages, GitHub Packages requires an authenticated token with t
 
 ---
 
-## 3. CSS & Vite Setup
+## 3. Fonts, CSS & Vite Setup
+
+### Fonts (`index.html`)
+Add `Inter`, `Outfit`, and `JetBrains Mono` in your consuming app's `index.html` `<head>` (avoid external `@import url(...)` inside nested CSS files):
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Outfit:wght@600;700;800&display=swap"
+  rel="stylesheet"
+/>
+```
 
 ### Tailwind CSS v4 (`src/index.css`)
 ```css
@@ -51,6 +62,9 @@ Even for public packages, GitHub Packages requires an authenticated token with t
 /* @import "@lh/ui/theme.css"; */
 ```
 `@lh/ui/globals.css` includes `@source "../components";`, so Tailwind v4 automatically discovers utility classes inside `@lh/ui` components without manual `@source` paths into `node_modules`.
+
+### Dynamic Variants & Overrides
+Every component provides clean preset `variant` and `size` defaults, plus conflict-free overrides via `cn()` (`clsx` + `tailwind-merge`), shared `font`, `motion`, `radius`, `accentColor`, `className`, `style`, and slot-level `classNames` / `styles` props.
 
 ### Vite Plugin (`vite.config.ts`)
 ```ts

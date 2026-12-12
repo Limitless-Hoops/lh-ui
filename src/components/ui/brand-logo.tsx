@@ -1,7 +1,15 @@
+import * as React from "react";
 import HorizontalLogo from "../../../brand/limitless-hoops/limitless-hoops-horizontal-color.svg";
 import MarkLogo from "../../../brand/limitless-hoops/limitless-hoops-mark-black.svg";
 import StackedLogo from "../../../brand/limitless-hoops/limitless-hoops-stacked-color-on-white.svg";
 import SloganLogo from "../../../brand/limitless-hoops/limitless-hoops-slogan.svg";
+import { cn } from "../../utils/index.js";
+import {
+  resolveFontClass,
+  resolveOverrideStyle,
+  type LhFont,
+  type SlotClasses,
+} from "./style-props.js";
 
 export type BrandLogoVariant = "horizontal" | "mark" | "stacked" | "slogan";
 export type BrandLogoSize = "sm" | "md" | "lg" | "xl";
@@ -12,8 +20,11 @@ export interface BrandLogoProps {
   invert?: boolean;
   wordmark?: string;
   hoverAccent?: boolean;
+  font?: LhFont;
   className?: string;
   imgClassName?: string;
+  classNames?: SlotClasses<"root" | "img" | "wordmark">;
+  style?: React.CSSProperties;
   alt?: string;
   onClick?: () => void;
 }
@@ -27,28 +38,28 @@ const LOGO_ASSETS: Record<BrandLogoVariant, string> = {
 
 const SIZE_CLASSES: Record<BrandLogoVariant, Record<BrandLogoSize, string>> = {
   horizontal: {
-    sm: "h-7 w-auto",
-    md: "h-10 w-auto",
-    lg: "w-48 sm:w-56 h-auto",
-    xl: "w-56 sm:w-64 h-auto",
+    sm: "h-5 w-auto",
+    md: "h-7 w-auto",
+    lg: "w-32 sm:w-36 h-auto",
+    xl: "w-40 sm:w-44 h-auto",
   },
   mark: {
-    sm: "h-7 w-auto",
-    md: "h-9 w-auto",
-    lg: "h-10 w-auto",
-    xl: "h-14 w-auto",
+    sm: "h-5 w-auto",
+    md: "h-6 w-auto",
+    lg: "h-7 w-auto",
+    xl: "h-10 w-auto",
   },
   stacked: {
-    sm: "h-10 w-auto",
-    md: "h-16 w-auto",
-    lg: "w-28 h-auto",
-    xl: "w-36 h-auto",
-  },
-  slogan: {
-    sm: "w-14 h-auto",
-    md: "w-16 h-auto",
+    sm: "h-8 w-auto",
+    md: "h-12 w-auto",
     lg: "w-24 h-auto",
     xl: "w-32 h-auto",
+  },
+  slogan: {
+    sm: "w-12 h-auto",
+    md: "w-14 h-auto",
+    lg: "w-20 h-auto",
+    xl: "w-28 h-auto",
   },
 };
 
@@ -58,8 +69,11 @@ export function BrandLogo({
   invert = true,
   wordmark,
   hoverAccent = false,
-  className = "",
-  imgClassName = "",
+  font = "display",
+  className,
+  imgClassName,
+  classNames,
+  style,
   alt = "Limitless Hoops Logo",
   onClick,
 }: BrandLogoProps) {
@@ -70,22 +84,40 @@ export function BrandLogo({
     ? "transition-all duration-200 group-hover:[filter:brightness(0)_saturate(100%)_invert(12%)_sepia(85%)_saturate(7189%)_hue-rotate(357deg)_brightness(93%)_contrast(118%)]"
     : "";
   const hoverTextClass = hoverAccent
-    ? "transition-colors duration-200 group-hover:text-primary"
+    ? "transition-colors duration-200 group-hover:text-(--lh-accent)"
     : "";
 
   return (
     <span
       onClick={onClick}
-      className={`group inline-flex items-center gap-3 ${onClick ? "cursor-pointer" : ""} ${className}`.trim()}
+      style={resolveOverrideStyle({ font, style })}
+      className={cn(
+        "group inline-flex items-center gap-2.5",
+        onClick && "cursor-pointer",
+        classNames?.root,
+        className,
+      )}
     >
       <img
         src={src}
         alt={alt}
-        className={`object-contain ${sizeClass} ${invertClass} ${hoverImgClass} ${imgClassName}`.trim()}
+        className={cn(
+          "object-contain",
+          sizeClass,
+          invertClass,
+          hoverImgClass,
+          classNames?.img,
+          imgClassName,
+        )}
       />
       {wordmark && (
         <span
-          className={`font-black text-lg sm:text-xl tracking-widest uppercase text-white ${hoverTextClass}`.trim()}
+          className={cn(
+            "text-sm sm:text-base font-bold tracking-wider uppercase text-zinc-50",
+            resolveFontClass(font),
+            hoverTextClass,
+            classNames?.wordmark,
+          )}
         >
           {wordmark}
         </span>

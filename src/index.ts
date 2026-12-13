@@ -2,6 +2,7 @@ export * from "./components/ui/alert.js";
 export * from "./components/ui/avatar.js";
 export * from "./components/ui/badge.js";
 export * from "./components/ui/brand-logo.js";
+export * from "./components/ui/brand-motto.js";
 export * from "./components/ui/button.js";
 export * from "./components/ui/card.js";
 export * from "./components/ui/checkbox.js";

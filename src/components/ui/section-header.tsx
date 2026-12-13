@@ -12,8 +12,8 @@ export type SectionHeaderVariant = "default" | "eyebrow" | "gradient" | "plain";
 export type SectionHeaderSize = "sm" | "md" | "lg" | "hero";
 
 export interface SectionHeaderProps {
-  title: string;
-  subtitle?: string;
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
   eyebrow?: string;
   as?: "h1" | "h2" | "h3";
   align?: "left" | "center";
@@ -55,8 +55,8 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   const Tag = as;
   const alignClass = align === "center" ? "text-center" : "text-left";
-  const words = title.trim().split(/\s+/).filter(Boolean);
-  const shouldHighlight = variant !== "plain" && highlightLastWord && words.length > 1;
+  const words = typeof title === "string" ? title.trim().split(/\s+/).filter(Boolean) : [];
+  const shouldHighlight = typeof title === "string" && variant !== "plain" && highlightLastWord && words.length > 1;
 
   let renderedTitle: React.ReactNode = title;
   if (shouldHighlight) {

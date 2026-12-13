@@ -147,7 +147,7 @@ export function Navbar({
               children: (
                 <BrandLogo
                   variant={logoVariant}
-                  size={logoVariant === "mark" ? "md" : "md"}
+                  size={logoVariant === "mark" ? "lg" : "lg"}
                   wordmark={logoWordmark}
                   hoverAccent={logoHoverAccent}
                 />

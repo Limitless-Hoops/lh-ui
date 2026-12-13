@@ -90,13 +90,13 @@ export function Footer({
           <div className={cn("flex flex-col items-center md:items-start gap-3", classNames?.brand)}>
             <BrandLogo
               variant={logoVariant}
-              size="sm"
+              size="lg"
               wordmark={logoWordmark}
               hoverAccent={logoHoverAccent}
               onClick={handleLogoClick}
             />
             {showMotto && (
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white">
                 Be Your Own Hero
               </span>
             )}

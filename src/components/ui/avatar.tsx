@@ -111,6 +111,7 @@ export interface AvatarMenuProps {
   src?: string | null;
   alt?: string;
   items: AvatarMenuItem[];
+  size?: AvatarSize;
   variant?: AvatarMenuVariant;
   triggerMode?: "click" | "hover";
   align?: "left" | "right";
@@ -128,6 +129,7 @@ export function AvatarMenu({
   src,
   alt = "Account menu",
   items,
+  size = "sm",
   variant = "glass",
   triggerMode = "click",
   align = "right",
@@ -185,7 +187,7 @@ export function AvatarMenu({
           classNames?.trigger,
         )}
       >
-        <Avatar src={src} initials={initials} alt={alt} size="sm" accentColor={accentColor} />
+        <Avatar src={src} initials={initials} alt={alt} size={size} accentColor={accentColor} />
       </button>
 
       {shouldRender && (

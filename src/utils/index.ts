@@ -31,15 +31,24 @@ export function cn(...inputs: ClassValue[]): string {
  * Validates if a string is a valid email address.
  */
 export const isValidEmail = (email: string): boolean => {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const trimmed = email.trim();
+  if (!trimmed || trimmed.includes("..")) return false;
+  return /^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]{2,}$/.test(trimmed);
 };
 
 /**
- * Validates if a string is a valid 10-digit US phone number.
- * Assumes the string might be formatted.
+ * Validates if a string is a valid 10-digit US/Canada phone number.
+ * Rejects strings containing letters or unrelated symbols instead of stripping them.
  */
 export const isValidPhone = (phone: string): boolean => {
-  const digitsOnly = phone.replace(/\D/g, "");
+  const trimmed = phone.trim();
+  if (!trimmed || !/^\+?[0-9()\s.-]+$/.test(trimmed)) {
+    return false;
+  }
+  const digitsOnly = trimmed.replace(/\D/g, "");
+  if (trimmed.startsWith("+")) {
+    return digitsOnly.length === 11 && digitsOnly.startsWith("1");
+  }
   return digitsOnly.length === 10 || (digitsOnly.length === 11 && digitsOnly.startsWith("1"));
 };
 

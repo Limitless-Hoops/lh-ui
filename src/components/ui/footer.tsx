@@ -96,12 +96,9 @@ export function Footer({
               onClick={handleLogoClick}
             />
             {showMotto && (
-              <BrandLogo
-                variant="slogan"
-                size="sm"
-                alt="Limitless Hoops Motto"
-                imgClassName="opacity-50"
-              />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
+                Be Your Own Hero
+              </span>
             )}
           </div>
 

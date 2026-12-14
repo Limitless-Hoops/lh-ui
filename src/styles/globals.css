@@ -337,3 +337,10 @@
   display: none;
 }
 
+/* ── Top-Layer Custom Dropdown Popover Reset ────────────────────────────── */
+
+.lh-dropdown-menu[popover] {
+  inset: auto;
+  margin: 0;
+}
+

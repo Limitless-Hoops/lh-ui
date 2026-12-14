@@ -13,21 +13,37 @@ import {
 
 export type FooterVariant = "default" | "minimal" | "bordered";
 export type FooterSize = "sm" | "default" | "lg";
+export type FooterCurrentMarkVariant = "pill" | "dot" | "text";
+
+export interface FooterLinkItem extends NavLinkItem {
+  id?: string;
+  matchHosts?: string[];
+  matchPorts?: string[];
+  isCurrent?: boolean;
+}
 
 export interface FooterLinkGroup {
   title?: string;
-  links: NavLinkItem[];
+  links: FooterLinkItem[];
 }
 
 export interface FooterProps {
   /** Flat master list of site/platform links (used when linkGroups is omitted). */
-  links?: NavLinkItem[];
+  links?: FooterLinkItem[];
   /** Optional grouped columns for larger multi-section link directories. */
   linkGroups?: FooterLinkGroup[];
   /** Legal links rendered alongside the copyright bar. */
-  legalLinks?: NavLinkItem[];
+  legalLinks?: FooterLinkItem[];
   /** Social links map; defaults to Limitless Hoops official channels. */
   socials?: SocialLinksMap;
+  /** Optional explicit identifier/label/href override for which platform link is active. Auto-detected from window.location when omitted. */
+  currentSite?: string;
+  /** Show a "You're here" indicator next to the currently active platform link. */
+  showCurrentMark?: boolean;
+  /** Preset style for the current-site indicator mark. */
+  currentMarkVariant?: FooterCurrentMarkVariant;
+  /** Custom label or node rendered inside the current-site indicator (default "You're here"). */
+  currentMarkLabel?: React.ReactNode;
   logoVariant?: Extract<BrandLogoVariant, "horizontal" | "mark">;
   logoWordmark?: string;
   logoHoverAccent?: boolean;
@@ -42,14 +58,95 @@ export interface FooterProps {
   className?: string;
   style?: React.CSSProperties;
   classNames?: SlotClasses<
-    "root" | "inner" | "brand" | "nav" | "group" | "link" | "socials" | "legal" | "copyright"
+    | "root"
+    | "inner"
+    | "brand"
+    | "nav"
+    | "group"
+    | "link"
+    | "activeLink"
+    | "currentMark"
+    | "socials"
+    | "legal"
+    | "copyright"
   >;
 }
 
-export const DEFAULT_FOOTER_MASTER_LINKS: NavLinkItem[] = [
-  { label: "Landing Page", href: "https://limitlesshoops.dev", external: true },
-  { label: "User Site", href: "https://app.limitlesshoops.dev", external: true },
+export const DEFAULT_FOOTER_MASTER_LINKS: FooterLinkItem[] = [
+  {
+    id: "landing",
+    label: "Landing Page",
+    href: "https://limitlesshoops.dev",
+    external: true,
+    matchHosts: [
+      "limitlesshoops.dev",
+      "www.limitlesshoops.dev",
+      "limitlesshoops.com",
+      "www.limitlesshoops.com",
+    ],
+    matchPorts: ["5174"],
+  },
+  {
+    id: "app",
+    label: "User Site",
+    href: "https://app.limitlesshoops.dev",
+    external: true,
+    matchHosts: ["app.limitlesshoops.dev", "app.limitlesshoops.com"],
+    matchPorts: ["5173"],
+  },
 ];
+
+const CURRENT_MARK_VARIANT_CLASSES: Record<FooterCurrentMarkVariant, string> = {
+  pill: "inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium tracking-normal text-zinc-200",
+  dot: "inline-flex items-center gap-1 text-[10px] font-medium text-zinc-300",
+  text: "inline-flex items-center gap-1 text-[10px] font-medium text-(--lh-accent)",
+};
+
+function isLocalHostname(hostname: string): boolean {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "0.0.0.0";
+}
+
+function isFooterLinkCurrent(item: FooterLinkItem, currentSite?: string): boolean {
+  if (typeof item.isCurrent === "boolean") {
+    return item.isCurrent;
+  }
+  const override = currentSite?.trim().toLowerCase();
+  if (override) {
+    return (
+      item.id?.toLowerCase() === override ||
+      item.label.toLowerCase() === override ||
+      item.href.toLowerCase() === override
+    );
+  }
+  if (typeof window === "undefined") {
+    return false;
+  }
+
+  const curHost = window.location.hostname.toLowerCase();
+  const curPort = window.location.port;
+
+  if (!item.external && item.href.startsWith("/")) {
+    return window.location.pathname === item.href;
+  }
+
+  if (isLocalHostname(curHost) && item.matchPorts?.includes(curPort)) {
+    return true;
+  }
+
+  if (item.matchHosts?.some((h) => h.toLowerCase() === curHost)) {
+    return true;
+  }
+
+  try {
+    const parsed = new URL(item.href, window.location.origin);
+    if (isLocalHostname(curHost)) {
+      return Boolean(parsed.port && parsed.port === curPort);
+    }
+    return parsed.hostname.toLowerCase() === curHost;
+  } catch {
+    return false;
+  }
+}
 
 export const DEFAULT_FOOTER_LEGAL_LINKS: NavLinkItem[] = [
   { label: "Terms of Service", href: "/terms" },
@@ -76,48 +173,112 @@ const SIZE_CLASSES: Record<FooterSize, string> = {
   lg: "py-10 px-4 sm:px-8",
 };
 
+function CurrentSiteBadge({
+  label,
+  variant,
+  className,
+}: {
+  label: React.ReactNode;
+  variant: FooterCurrentMarkVariant;
+  className?: string;
+}) {
+  return (
+    <span className={cn(CURRENT_MARK_VARIANT_CLASSES[variant], className)}>
+      {variant !== "text" && (
+        <span
+          className="h-1.5 w-1.5 rounded-full bg-(--lh-accent) shadow-[0_0_6px_var(--lh-accent)]"
+          aria-hidden="true"
+        />
+      )}
+      <span>{label}</span>
+    </span>
+  );
+}
+
 function FooterLinkNode({
   item,
   linkClass,
+  activeLinkClass,
   renderLink,
+  isCurrent = false,
+  showCurrentMark = true,
+  currentMarkLabel = "You're here",
+  currentMarkVariant = "pill",
+  currentMarkClass,
 }: {
-  item: NavLinkItem;
+  item: FooterLinkItem;
   linkClass: string;
+  activeLinkClass?: string;
   renderLink: LinkRenderer;
+  isCurrent?: boolean;
+  showCurrentMark?: boolean;
+  currentMarkLabel?: React.ReactNode;
+  currentMarkVariant?: FooterCurrentMarkVariant;
+  currentMarkClass?: string;
 }) {
+  const effectiveClass = isCurrent ? cn(linkClass, activeLinkClass) : linkClass;
+
   if (item.external) {
     return (
-      <a
-        href={item.href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn("group inline-flex items-center gap-1", linkClass)}
-      >
-        <span>{item.label}</span>
-        <svg
-          className="h-3 w-3 opacity-40 transition-all duration-150 group-hover:opacity-90 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+      <span className="inline-flex items-center gap-2">
+        <a
+          href={isCurrent ? "#" : item.href}
+          target={isCurrent ? undefined : "_blank"}
+          rel={isCurrent ? undefined : "noopener noreferrer"}
+          aria-current={isCurrent ? "page" : undefined}
+          onClick={
+            isCurrent
+              ? (e) => {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              : undefined
+          }
+          className={cn("group inline-flex items-center gap-1", effectiveClass)}
         >
-          <path d="M7 17L17 7" />
-          <path d="M7 7h10v10" />
-        </svg>
-      </a>
+          <span>{item.label}</span>
+          {!isCurrent && (
+            <svg
+              className="h-3 w-3 opacity-40 transition-all duration-150 group-hover:opacity-90 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 17L17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          )}
+        </a>
+        {isCurrent && showCurrentMark && (
+          <CurrentSiteBadge
+            label={currentMarkLabel}
+            variant={currentMarkVariant}
+            className={currentMarkClass}
+          />
+        )}
+      </span>
     );
   }
   return (
-    <>
+    <span className="inline-flex items-center gap-2">
       {renderLink({
         href: item.href,
-        className: linkClass,
+        className: effectiveClass,
+        "aria-current": isCurrent ? "page" : undefined,
         children: item.label,
       })}
-    </>
+      {isCurrent && showCurrentMark && (
+        <CurrentSiteBadge
+          label={currentMarkLabel}
+          variant={currentMarkVariant}
+          className={currentMarkClass}
+        />
+      )}
+    </span>
   );
 }
 
@@ -126,6 +287,10 @@ export function Footer({
   linkGroups,
   legalLinks = DEFAULT_FOOTER_LEGAL_LINKS,
   socials = DEFAULT_FOOTER_SOCIALS,
+  currentSite,
+  showCurrentMark = true,
+  currentMarkVariant = "pill",
+  currentMarkLabel = "You're here",
   logoVariant = "horizontal",
   logoWordmark,
   logoHoverAccent = false,
@@ -156,6 +321,7 @@ export function Footer({
     "text-[13px] font-medium text-zinc-400 hover:text-white transition-colors",
     classNames?.link,
   );
+  const activeLinkClass = cn("text-white font-semibold", classNames?.activeLink);
 
   return (
     <footer
@@ -219,7 +385,13 @@ export function Footer({
                       key={`${item.label}-${item.href}`}
                       item={item}
                       linkClass={linkClass}
+                      activeLinkClass={activeLinkClass}
                       renderLink={renderLink}
+                      isCurrent={isFooterLinkCurrent(item, currentSite)}
+                      showCurrentMark={showCurrentMark}
+                      currentMarkLabel={currentMarkLabel}
+                      currentMarkVariant={currentMarkVariant}
+                      currentMarkClass={classNames?.currentMark}
                     />
                   ))}
                 </div>

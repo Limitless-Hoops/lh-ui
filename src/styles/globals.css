@@ -344,3 +344,30 @@
   margin: 0;
 }
 
+/* ── Search Jump Target Spotlight ────────────────────────────────────────── */
+
+@keyframes lh-setting-pulse {
+  0% {
+    box-shadow: 0 0 0 2px var(--lh-accent), 0 0 24px rgba(153, 0, 0, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 2px rgba(184, 12, 12, 0.45), 0 0 14px rgba(153, 0, 0, 0.18);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent, 0 0 0 transparent;
+  }
+}
+
+.lh-setting-highlight {
+  border-radius: 0.75rem;
+  animation: lh-setting-pulse 1.8s var(--ease-out-expo) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-setting-highlight {
+    animation: none;
+    outline: 2px solid var(--lh-accent);
+    outline-offset: 4px;
+  }
+}
+

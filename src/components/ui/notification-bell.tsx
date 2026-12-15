@@ -2,6 +2,7 @@ import * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "../../utils/index.js";
 import { useAnimatedPresence } from "./motion-utils.js";
+import { Pagination } from "./pagination.js";
 import { defaultRenderLink, type LinkRenderer } from "./nav-types.js";
 import {
   resolveFontClass,
@@ -44,6 +45,15 @@ export interface NotificationBellProps {
   title?: string;
   badgeMode?: NotificationBadgeMode;
   showCategoryFilter?: boolean;
+  /** Number of items revealed per scroll batch (defaults to 8). */
+  pageSize?: number;
+  /** Optional server-side pagination flag when more items exist beyond `items`. */
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
+  loadMoreLabel?: string;
+  loadingLabel?: string;
+  endMessage?: string;
   variant?: NotificationBellVariant;
   size?: NotificationBellSize;
   align?: "left" | "right";
@@ -104,6 +114,13 @@ export function NotificationBell({
   title = "Notifications",
   badgeMode = "count",
   showCategoryFilter = true,
+  pageSize = 8,
+  hasMore = false,
+  loadingMore = false,
+  onLoadMore,
+  loadMoreLabel,
+  loadingLabel,
+  endMessage,
   variant = "glass",
   size = "default",
   align = "right",
@@ -116,8 +133,10 @@ export function NotificationBell({
   styles,
 }: NotificationBellProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [visibleCount, setVisibleCount] = useState(pageSize);
   const { shouldRender, isVisible } = useAnimatedPresence(open, 150);
 
   const computedUnread = useMemo(
@@ -154,6 +173,28 @@ export function NotificationBell({
         : items.filter((item) => item.category === effectiveCategory),
     [effectiveCategory, items],
   );
+
+  const visibleItems = useMemo(
+    () => filteredItems.slice(0, visibleCount),
+    [filteredItems, visibleCount],
+  );
+  const hasBufferedMore = visibleCount < filteredItems.length;
+  const effectiveHasMore = hasBufferedMore || hasMore;
+
+  const selectCategory = (catId: string) => {
+    setSelectedCategory(catId);
+    setVisibleCount(pageSize);
+  };
+
+  const handleLoadMore = () => {
+    if (visibleCount < filteredItems.length) {
+      setVisibleCount((prev) => prev + pageSize);
+      return;
+    }
+    if (hasMore && !loadingMore) {
+      onLoadMore?.();
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -277,7 +318,7 @@ export function NotificationBell({
             >
               <button
                 type="button"
-                onClick={() => setSelectedCategory("all")}
+                onClick={() => selectCategory("all")}
                 className={cn(
                   "rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer shrink-0",
                   effectiveCategory === "all"
@@ -291,7 +332,7 @@ export function NotificationBell({
                 <button
                   key={cat.id}
                   type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
+                  onClick={() => selectCategory(cat.id)}
                   className={cn(
                     "rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors cursor-pointer shrink-0",
                     effectiveCategory === cat.id
@@ -305,73 +346,93 @@ export function NotificationBell({
             </div>
           )}
 
-          <div className={cn("max-h-80 overflow-y-auto divide-y divide-white/[0.05]", classNames?.list)}>
+          <div ref={listRef} className={cn("max-h-80 overflow-y-auto divide-y divide-white/[0.05]", classNames?.list)}>
             {filteredItems.length === 0 ? (
               <div className={cn("px-4 py-8 text-center", classNames?.empty)}>
                 <p className="text-xs font-medium text-zinc-200">{emptyTitle}</p>
                 <p className="text-[11px] text-zinc-500 mt-1">{emptyDescription}</p>
               </div>
             ) : (
-              filteredItems.map((item) => {
-                const priority = item.priority || "medium";
-                const isUnread = !item.read;
-                return (
-                  <div
-                    key={item.id}
-                    className={cn(
-                      "px-4 py-3 transition-colors hover:bg-white/[0.04] flex items-start gap-2.5",
-                      isUnread && cn("bg-white/[0.025]", classNames?.itemUnread),
-                      classNames?.item,
-                    )}
-                  >
-                    <span
+              <>
+                {visibleItems.map((item) => {
+                  const priority = item.priority || "medium";
+                  const isUnread = !item.read;
+                  return (
+                    <div
+                      key={item.id}
                       className={cn(
-                        "mt-1.5 h-2 w-2 rounded-full shrink-0",
-                        isUnread ? PRIORITY_DOT_CLASSES[priority] : "bg-zinc-600",
+                        "px-4 py-3 transition-colors hover:bg-white/[0.04] flex items-start gap-2.5",
+                        isUnread && cn("bg-white/[0.025]", classNames?.itemUnread),
+                        classNames?.item,
                       )}
-                      aria-hidden="true"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpen(false);
-                        onItemClick?.(item);
-                      }}
-                      className="min-w-0 flex-1 text-left cursor-pointer"
                     >
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-semibold text-white">
-                          {item.title}
-                        </span>
-                        <span className="rounded bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 text-[10px] font-medium text-zinc-300">
-                          {item.categoryLabel || item.category}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-zinc-400 mt-0.5 line-clamp-2">
-                        {item.summary}
-                      </p>
-                      {item.actionLabel && (
-                        <span className="inline-block mt-1 text-[11px] font-medium text-red-400">
-                          {item.actionLabel} →
-                        </span>
-                      )}
-                    </button>
-                    {item.dismissible && onDismissItem && (
+                      <span
+                        className={cn(
+                          "mt-1.5 h-2 w-2 rounded-full shrink-0",
+                          isUnread ? PRIORITY_DOT_CLASSES[priority] : "bg-zinc-600",
+                        )}
+                        aria-hidden="true"
+                      />
                       <button
                         type="button"
-                        aria-label={`Dismiss ${item.title}`}
-                        onClick={() => onDismissItem(item.id)}
-                        className="rounded-md p-1 text-zinc-500 hover:bg-white/[0.08] hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
+                        onClick={() => {
+                          setOpen(false);
+                          onItemClick?.(item);
+                        }}
+                        className="min-w-0 flex-1 text-left cursor-pointer"
                       >
-                        <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M18 6 6 18" />
-                          <path d="m6 6 12 12" />
-                        </svg>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-semibold text-white">
+                            {item.title}
+                          </span>
+                          <span className="rounded bg-white/[0.06] border border-white/[0.08] px-1.5 py-0.5 text-[10px] font-medium text-zinc-300">
+                            {item.categoryLabel || item.category}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-zinc-400 mt-0.5 line-clamp-2">
+                          {item.summary}
+                        </p>
+                        {item.actionLabel && (
+                          <span className="inline-block mt-1 text-[11px] font-medium text-red-400">
+                            {item.actionLabel} →
+                          </span>
+                        )}
                       </button>
-                    )}
-                  </div>
-                );
-              })
+                      {item.dismissible && onDismissItem && (
+                        <button
+                          type="button"
+                          aria-label={`Dismiss ${item.title}`}
+                          onClick={() => onDismissItem(item.id)}
+                          className="rounded-md p-1 text-zinc-500 hover:bg-white/[0.08] hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
+                        >
+                          <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                          </svg>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+                <Pagination
+                  variant="infinite"
+                  size="xs"
+                  scrollContainerRef={listRef}
+                  rootMargin="64px"
+                  hasMore={effectiveHasMore}
+                  loading={Boolean(loadingMore && !hasBufferedMore)}
+                  onLoadMore={handleLoadMore}
+                  loadMoreLabel={loadMoreLabel}
+                  loadingLabel={loadingLabel}
+                  endMessage={endMessage}
+                  font={font}
+                  accentColor={accentColor}
+                  classNames={{
+                    root: "px-4 py-2",
+                    loadMoreButton: "w-full",
+                  }}
+                />
+              </>
             )}
           </div>
 
